@@ -1,0 +1,79 @@
+# Advanced configuration for high-performance training
+# Includes prioritized experience replay and advanced optimizations
+
+defaults:
+  - default
+
+# Advanced model with residual connections
+model:
+  architecture: "resnet"  # Options: cnn, resnet, efficientnet
+  use_residual: true
+  attention: false
+  classifier:
+    hidden_dims: [1024, 512]
+    dropout: 0.3
+    use_layer_norm: true
+
+# Enhanced training settings
+training:
+  total_timesteps: 2_000_000
+  batch_size: 128
+  gradient_steps: 2
+
+  # Advanced optimization
+  optimizer:
+    type: "adamw"
+    lr: 1e-4
+    weight_decay: 1e-2
+    betas: [0.9, 0.999]
+
+  lr_scheduler:
+    type: "cosine_with_warmup"
+    warmup_steps: 5000
+    T_max: 500000
+
+  # Loss function
+  loss_fn: "huber"  # mse, huber, smooth_l1
+  loss_delta: 1.0   # For Huber loss
+
+# Prioritized experience replay
+buffer:
+  prioritized: true
+  alpha: 0.6
+  beta: 0.4
+  beta_increment: 1e-6
+
+# Advanced exploration
+exploration:
+  type: "exponential"
+  initial_eps: 1.0
+  final_eps: 0.001
+  exploration_fraction: 0.15
+
+# Enhanced logging
+logging:
+  log_freq: 500
+  eval_freq: 2500
+
+  wandb:
+    enabled: true
+
+# N-step returns for better credit assignment
+n_step: 3
+gamma_n: 0.99  # Discount factor for n-step
+
+# Curriculum learning
+curriculum:
+  enabled: false
+  phases:
+    - timesteps: 500000
+      difficulty: 0.5
+    - timesteps: 1000000
+      difficulty: 0.75
+    - timesteps: 2000000
+      difficulty: 1.0
+
+# Multi-step learning
+multi_step:
+  enabled: false
+  n_steps: 3
